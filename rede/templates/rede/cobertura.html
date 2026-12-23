@@ -1,0 +1,8 @@
+{% extends "rede/base.html" %}{% load ficha humanize %}
+{% block titulo %}Cobertura{% endblock %}
+{% block conteudo %}<div class="titulo"><div><h1>Cobertura</h1><p>Cidades e população atendidas pela rede.</p></div></div>
+{% include "rede/_cartoes.html" %}
+<section class="painel"><h2>População por cobertura</h2>{% for nome, pop, p in populacao %}<div class="barra"><span>{{ nome }}</span><span class="num">{{ p|floatformat:2 }}% <small>{{ pop|intcomma }} habitantes</small></span><i><b style="width:{{ p|stringformat:'.2f' }}%"></b></i></div>{% endfor %}<p><small>Total cadastrado: {{ total|intcomma }} habitantes.</small></p></section>
+<section class="painel"><form class="filtros"><input type="search" name="q" value="{{ termo }}" placeholder="Cidade ou código IBGE" aria-label="Buscar cidade"><select name="tipo" aria-label="Cobertura"><option value="">Cobertura: todas</option>{% for k, r in tipos %}<option value="{{ k }}" {% if k == tipo %}selected{% endif %}>{{ r }}</option>{% endfor %}</select><button class="botao">Buscar</button><a href="{{ request.path }}">Limpar</a></form>
+<div class="rolagem"><table><thead><tr><th>Cidade / UF</th><th>População</th><th>Cobertura</th><th></th></tr></thead><tbody>
+{% for c in pagina %}<tr><td><b>{{ c }}</b></td><td>{{ c.populacao|intcomma|default:'—' }}</td><td>{% valor c 'cobertura' %}{% if c.atendida_por %}<small>{{ c.atendida_por.nome }}</small>{% endif %}</td><td>{% if pode_editar %}<a href="{% url 'cobertura_editar' c.pk %}">Editar</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="vazio">Nenhuma cidade encontrada.</td></tr>{% endfor %}</tbody></table></div>{% include "rede/_paginas.html" %}</section>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "rede/base.html" %}{% load static %}
+{% block titulo %}{% if objeto %}Editar {{ objeto }}{% else %}{{ conf.novo }}{% endif %}{% endblock %}
+{% block cabeca %}<script type="module" src="{% static 'rede/abas.js' %}"></script>{% endblock %}
+{% block conteudo %}
+<p><a href="{{ voltar }}">← Voltar</a></p>
+<div class="titulo"><div><h1>{% if objeto %}Editar {{ objeto }}{% else %}{{ conf.novo }}{% endif %}</h1><p>Os campos com * são obrigatórios.</p></div></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if form.errors %}<div class="aviso error" role="alert">Nada foi salvo ainda. Corrija os campos indicados.{{ form.non_field_errors }}</div>{% endif %}
+{% for titulo, campos in grupos %}{% if campos %}<fieldset class="painel"><legend>{{ titulo }}</legend><div class="campos">
+{% for c in campos %}<div class="campo {% if c.field.widget.input_type is None %}largo{% endif %}">
+{% if c.field.widget.input_type == 'select' and c.field.choices|length > 15 %}<input type="search" data-filtra="{{ c.id_for_label }}" placeholder="Digite para filtrar…" aria-label="Filtrar {{ c.label }}" hidden>{% endif %}
+<label for="{{ c.id_for_label }}">{{ c.label }}{% if c.field.required %} *{% endif %}</label>{{ c }}
+{% if c.help_text %}<small>{{ c.help_text }}</small>{% endif %}{{ c.errors }}</div>{% endfor %}</div></fieldset>{% endif %}{% endfor %}
+<div class="acoes"><a class="botao" href="{{ voltar }}">Cancelar</a><button class="botao cheio">Salvar</button></div></form>{% endblock %}

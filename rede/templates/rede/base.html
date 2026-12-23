@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{{ conf.titulo }}{% endblock %} · {{ SISTEMA_NOME }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{% static 'rede/estilo.css' %}">
+{% block cabeca %}{% endblock %}
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<input type="checkbox" id="abre-menu" hidden>
+<aside class="lateral">
+  <a class="marca" href="{% url 'estacoes' %}">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 14 10 29M16 14l6 15M12.4 23h7.2M8 5a11 11 0 0 0 0 13M24 5a11 11 0 0 1 0 13M11.5 8a6 6 0 0 0 0 7M20.5 8a6 6 0 0 1 0 7"/><circle cx="16" cy="11.5" r="2"/></svg>
+    <span>{{ SISTEMA_NOME }}</span></a>
+  <nav aria-label="Menu principal">
+    <a href="{% url 'estacoes' %}" {% if secao == 'estacoes' %}aria-current="page"{% endif %}>Estações</a>
+    <a href="{% url 'mapa' %}" {% if secao == 'mapa' %}aria-current="page"{% endif %}>Mapa da rede</a>
+    <a href="{% url 'cobertura' %}" {% if secao == 'cobertura' %}aria-current="page"{% endif %}>Cobertura</a>
+    <a href="{% url 'painel_manutencoes' %}" {% if secao == 'manutencoes' %}aria-current="page"{% endif %}>Manutenções</a>
+    <a href="{% url 'lista' 'inventario' %}" {% if secao == 'inventario' %}aria-current="page"{% endif %}>Inventário</a>
+    <a href="{% url 'painel_regulatorio' %}" {% if secao == 'regulatorios' %}aria-current="page"{% endif %}>Dados regulatórios</a>
+    <a href="{% url 'painel_sei' %}" {% if secao == 'controles-sei' %}aria-current="page"{% endif %}>Controles SEI</a>
+    {% if user.is_staff %}
+    <a href="{% url 'administracao' %}" {% if secao == 'administracao' %}aria-current="page"{% endif %}>Administração</a>
+    <a href="{% url 'admin:index' %}">Admin Django ↗</a>{% endif %}
+  </nav>
+  <form class="quem" method="post" action="{% url 'logout' %}">{% csrf_token %}
+    <span>{{ user.get_full_name|default:user.username }}</span><button class="link">Sair</button></form>
+</aside>
+<div class="pagina">
+  <header class="topo"><label for="abre-menu" class="botao">Menu</label><strong>{{ SISTEMA_NOME }}</strong></header>
+  {% if DEMONSTRACAO %}<p class="faixa">Ambiente de demonstração. Todos os dados são fictícios.</p>{% endif %}
+  <main id="conteudo">
+    {% for m in messages %}<p class="aviso {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% block fim %}{% endblock %}
+</body></html>

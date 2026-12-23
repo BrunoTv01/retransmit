@@ -1,0 +1,26 @@
+{% extends "rede/base.html" %}{% load ficha %}
+{% block conteudo %}
+<div class="titulo"><div><h1>{{ conf.titulo }}</h1><p>{{ conf.intro }}</p></div>
+{% if pode_criar %}<a class="botao cheio" href="{% url 'novo' modulo %}">+ {{ conf.novo }}</a>{% endif %}</div>
+{% include "rede/_abas_modulo.html" %}
+{% if cartoes %}{% include "rede/_cartoes.html" %}{% endif %}
+<section class="painel">
+  <form class="filtros" method="get" action="{% if modulo == 'estacoes' %}{% url 'estacoes' %}{% else %}{% url 'lista' modulo %}{% endif %}">
+    <input type="search" name="q" value="{{ termo }}" placeholder="Buscar em todos os campos…" aria-label="Buscar">
+    {% for f in filtros %}<select name="{{ f.nome }}" aria-label="{{ f.rotulo }}"><option value="">{{ f.rotulo }}: todos</option>
+      {% for k, r in f.opcoes %}<option value="{{ k }}" {% if k == f.atual %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>{% endfor %}
+    <select name="por_pagina" aria-label="Registros por página">{% for n in '12 25 50 100'|split %}<option value="{{ n }}" {% if n == por_pagina|stringformat:'d' %}selected{% endif %}>{{ n }} por página</option>{% endfor %}</select>
+    {% if request.GET.atencao %}<input type="hidden" name="atencao" value="{{ request.GET.atencao }}">{% endif %}
+    {% if ordem %}<input type="hidden" name="ordem" value="{{ ordem }}">{% endif %}
+    <button class="botao">Filtrar</button>
+    <a href="{{ request.path }}">Limpar</a>
+    <a class="fim" href="{% url 'exportar' modulo %}?{{ request.GET.urlencode }}">Exportar CSV ↓</a>
+  </form>
+  {% if atencao %}<p class="faixa">Mostrando: {{ atencao }}. <a href="{% trocar atencao='' pagina='' %}">Ver todos</a></p>{% endif %}
+  <div class="rolagem"><table>
+    <thead><tr>{% for c in colunas %}<th>{% if c.ordem %}<a href="{% trocar ordem=c.ordem pagina='' %}">{{ c.rotulo }} {{ c.seta }}</a>{% else %}{{ c.rotulo }}{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody>{% for o in pagina %}<tr>{% for campo in campos %}<td>{% if forloop.first %}<a class="forte" href="{{ o.get_absolute_url }}">{% textual o campo %}</a>{% if subcampo %}<small>{% if subcampo == 'pk' %}Relatório #{{ o.pk }}{% else %}{% textual o subcampo %}{% endif %}</small>{% endif %}{% else %}{% valor o campo %}{% endif %}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="9" class="vazio">Nenhum registro encontrado. Ajuste a busca ou os filtros.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "rede/_paginas.html" %}
+</section>{% endblock %}

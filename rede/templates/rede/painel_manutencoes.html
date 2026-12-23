@@ -1,0 +1,8 @@
+{% extends "rede/base.html" %}
+{% block conteudo %}<div class="titulo"><div><h1>Dashboard de manutenção</h1><p>Visitas, intervalos de atendimento e trabalho das equipes.</p></div></div>
+{% include "rede/_abas_modulo.html" with painel=1 %}{% include "rede/_cartoes.html" %}
+<div class="duas"><section class="painel"><h2>Manutenções por equipe</h2><p><small>Últimos 365 dias.</small></p>{% include "rede/_barras.html" with barras=equipes %}</section>
+<section class="painel"><h2>Tipos de manutenção</h2><p><small>Últimos 365 dias.</small></p>{% include "rede/_barras.html" with barras=tipos %}</section>
+<section class="painel"><h2>Há mais tempo sem visita</h2><ul class="ligados">{% for x in antigas %}<li><a class="forte" href="{{ x.e.get_absolute_url }}">{{ x.e.nome }} / {{ x.e.uf }}</a><b class="num">{{ x.dias }} dias</b><small>Última visita: {{ x.ultima|date:'d/m/Y' }}</small></li>{% empty %}<li class="vazio">Sem dados.</li>{% endfor %}</ul></section>
+<section class="painel"><h2>Sem histórico de visita</h2><p><small>{{ n_sem }} estações; até 8 exibidas.</small></p><ul class="ligados">{% for e in sem %}<li><a class="forte" href="{{ e.get_absolute_url }}">{{ e.nome }} / {{ e.uf }}</a><small>{{ e.servico }} · Canal {{ e.canal_fisico|default:'não informado' }}</small></li>{% empty %}<li class="vazio">Todas as estações têm visita registrada.</li>{% endfor %}</ul></section></div>
+<p><small>Estações canceladas ficam fora dos cálculos por estação.</small></p>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "rede/base.html" %}{% load ficha static %}
+{% block titulo %}{{ objeto }}{% endblock %}
+{% block cabeca %}{% if ponto %}{% include "rede/_mapa_cabeca.html" %}{% endif %}<script type="module" src="{% static 'rede/abas.js' %}"></script>{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'lista' modulo %}">← {{ conf.titulo }}</a></p>
+<div class="titulo"><div><h1>{% if modulo == 'estacoes' %}{{ objeto.nome }} / {{ objeto.uf }}{% elif objeto.estacao %}{{ objeto.estacao.nome }} / {{ objeto.estacao.uf }}{% else %}{{ objeto }}{% endif %}</h1>
+<p>{{ conf.artigo }} #{{ objeto.pk }}{% if modulo == 'estacoes' %} · {{ objeto.servico }}{% if objeto.canal_fisico %} · Canal {{ objeto.canal_fisico }}{% endif %} · {% valor objeto 'status' %} {% valor objeto 'situacao' %}{% endif %}</p></div>
+{% if pode_editar %}<a class="botao cheio" href="{% url 'editar' modulo objeto.pk %}">Editar</a>{% endif %}</div>
+<div class="fichas">
+{% for titulo, campos in conf.abas %}<section class="painel ficha" data-aba="{{ titulo }}"><h2>{{ titulo }}</h2>
+  <dl>{% for c in campos %}<div><dt>{{ objeto|rotulo:c }}</dt><dd>{% valor objeto c %}</dd></div>{% endfor %}</dl>
+  {% if forloop.first and ponto %}<h3>Localização no mapa</h3><div id="mapa" class="mapa"></div>
+  <p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ ponto.lat|stringformat:'.7f' }}%2C{{ ponto.lon|stringformat:'.7f' }}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a></p>{% endif %}
+</section>{% endfor %}
+{% for titulo, itens, destino in ligados %}<section class="painel ficha" data-aba="{{ titulo }}" data-n="{{ itens|length }}"><h2>{{ titulo }} da estação</h2>
+  <ul class="ligados">{% for i in itens %}<li><a class="forte" href="{{ i.get_absolute_url }}">{% if destino == 'manutencoes' %}{{ i.get_tipo_display }}</a><small>Relatório #{{ i.pk }} · {{ i.equipe }} · {{ i.data|date:'d/m/Y' }}</small>{% elif destino == 'inventario' %}{{ i.descricao }}</a><small>Patrimônio {{ i.patrimonio|default:'não informado' }} · Série {{ i.serie|default:'não informada' }}</small>{% else %}{{ i.servico|default:'Serviço não informado' }}{% if i.canal %} · Canal {{ i.canal }}{% endif %}</a><small>{{ i.get_status_anatel_display|default:'Situação não informada' }} · Validade {{ i.validade|date:'d/m/Y'|default:'não informada' }}</small>{% endif %}</li>
+  {% empty %}<li class="vazio">Nenhum registro.</li>{% endfor %}</ul>
+  <p><a href="{% url 'novo' destino %}?estacao={{ objeto.pk }}">+ Adicionar</a></p></section>{% endfor %}
+{% if fotos is not None %}<section class="painel ficha" data-aba="Fotos" data-n="{{ fotos|length }}"><h2>Fotos</h2>
+  <div class="fotos">{% for f in fotos %}<figure><a href="{% url 'arquivo' 'fotomanutencao' f.pk 'imagem' %}" target="_blank"><img loading="lazy" src="{% url 'arquivo' 'fotomanutencao' f.pk 'imagem' %}" alt="{{ f.get_categoria_display }}"></a><figcaption>{{ f.get_categoria_display }}<small><a href="{{ f.manutencao.get_absolute_url }}">Relatório #{{ f.manutencao_id }}</a> · {{ f.manutencao.data|date:'d/m/Y' }}</small></figcaption></figure>{% empty %}<p class="vazio">Nenhuma foto registrada.</p>{% endfor %}</div>
+  {% if form_foto %}<form class="filtros" method="post" enctype="multipart/form-data" action="{% url 'foto_nova' objeto.pk %}">{% csrf_token %}{{ form_foto.categoria }}{{ form_foto.imagem }}<button class="botao">Adicionar foto</button><small>{{ form_foto.imagem.help_text }}</small></form>{% endif %}</section>{% endif %}
+</div>
+{% if ponto %}{{ ponto|json_script:"ponto" }}{% endif %}{% endblock %}

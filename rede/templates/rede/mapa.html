@@ -1,0 +1,14 @@
+{% extends "rede/base.html" %}{% load static %}
+{% block titulo %}Mapa da rede{% endblock %}
+{% block cabeca %}{% include "rede/_mapa_cabeca.html" %}{% endblock %}
+{% block conteudo %}<div class="titulo"><div><h1>Mapa da rede</h1><p>Localize as estações e compare as coberturas no mesmo mapa.{% if sem_posicao %} {{ sem_posicao }} sem coordenadas cadastradas.{% endif %}</p></div></div>
+<div class="mapa-rede painel"><div class="lado">
+  <input type="search" id="busca" placeholder="Cidade, equipe ou canal" aria-label="Buscar estação">
+  <select id="estado" aria-label="Status"><option value="">Ativas e inativas</option><option value="1">Ativas</option><option value="0">Inativas</option></select>
+  <p><small><span id="conta"></span> <i class="ponto"></i> Ativa <i class="ponto inativa"></i> Inativa</small></p>
+  <ul id="itens"></ul>
+  <label>Opacidade da cobertura <input type="range" id="opacidade" min="5" max="90" value="35"></label>
+  <button class="botao" id="limpar" type="button">Ocultar coberturas</button></div>
+<div id="mapa-rede" class="mapa"></div></div>
+<p><small>Sem imagem da mancha, a cobertura aparece como um círculo do raio estimado. É uma aproximação, não um estudo de propagação.</small></p>
+{{ pontos|json_script:"pontos" }}{% endblock %}

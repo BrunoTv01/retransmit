@@ -1,0 +1,8 @@
+{% extends "rede/base.html" %}
+{% block conteudo %}<div class="titulo"><div><h1>Dashboard regulatório</h1><p>Licenças, prazos e documentação. Referência: {{ hoje|date:'d/m/Y' }}, em dias corridos.</p></div></div>
+{% include "rede/_abas_modulo.html" with painel=1 %}
+<section class="cartoes">{% for r, n, nota, filtro, cor in cartoes %}<a class="cartao {% if n %}{{ cor }}{% endif %}" href="{% url 'lista' 'regulatorios' %}{% if filtro %}?atencao={{ filtro }}{% endif %}"><span>{{ r }}</span><strong>{{ n }}</strong><small>{{ nota }}</small></a>{% endfor %}</section>
+{% if sem_data %}<p class="faixa">{{ sem_data }} RNI com anexo, mas sem data de emissão. <a href="{% url 'lista' 'regulatorios' %}?atencao=rni_sem_data">Completar datas →</a></p>{% endif %}
+<div class="duas">{% for titulo, filtro, itens in tabelas %}<section class="painel"><h2>{{ titulo }}</h2><ul class="ligados">{% for x in itens %}<li><a class="forte" href="{{ x.r.get_absolute_url }}">{{ x.r.estacao.nome }} / {{ x.r.estacao.uf }}</a><b class="num {% if x.dias < 0 %}ruim{% endif %}">{% if x.dias < 0 %}Vencido{% elif x.dias == 0 %}Vence hoje{% else %}{{ x.dias }} dia{{ x.dias|pluralize }}{% endif %}</b><small>{{ x.r.servico }}{% if x.r.canal %} · Canal {{ x.r.canal }}{% endif %} · {{ x.data|date:'d/m/Y' }}</small></li>{% empty %}<li class="vazio">Nada pendente.</li>{% endfor %}</ul>{% if itens %}<p><a href="{% url 'lista' 'regulatorios' %}?atencao={{ filtro }}">Ver todos →</a></p>{% endif %}</section>{% endfor %}
+<section class="painel"><h2>Registros por serviço</h2>{% include "rede/_barras.html" with barras=servicos %}</section>
+<section class="painel"><h2>Situação junto à Anatel</h2>{% include "rede/_barras.html" with barras=situacoes %}</section></div>{% endblock %}

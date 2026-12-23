@@ -1,0 +1,4 @@
+{% load ficha %}<nav class="paginas" aria-label="Paginação"><span>{{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
+{% if pagina.paginator.num_pages > 1 %}<span>{% if pagina.has_previous %}<a href="{% trocar pagina=pagina.previous_page_number %}">← Anterior</a>{% endif %}
+{% for p in paginas %}{% if p == pagina.number %}<b aria-current="page">{{ p }}</b>{% elif p == '…' %}<span>…</span>{% else %}<a href="{% trocar pagina=p %}">{{ p }}</a>{% endif %}{% endfor %}
+{% if pagina.has_next %}<a href="{% trocar pagina=pagina.next_page_number %}">Próxima →</a>{% endif %}</span>{% endif %}</nav>

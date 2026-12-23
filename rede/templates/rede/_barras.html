@@ -1,0 +1,1 @@
+{% for b in barras %}<div class="barra"><span>{{ b.rotulo }}</span><span class="num">{{ b.valor }}{% if b.nota %} <small>{{ b.nota }}</small>{% endif %}</span><i><b style="width:{{ b.pct }}%"></b></i></div>{% empty %}<p class="vazio">Sem dados.</p>{% endfor %}

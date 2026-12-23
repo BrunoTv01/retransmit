@@ -1,0 +1,1 @@
+<section class="cartoes{% if cartoes|length == 4 %} quatro{% endif %}" aria-label="Indicadores">{% for rotulo, n, nota in cartoes %}<div class="cartao"><span>{{ rotulo }}</span><strong>{{ n }}</strong><small>{{ nota }}</small></div>{% endfor %}</section>
