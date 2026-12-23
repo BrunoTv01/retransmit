@@ -1,0 +1,24 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bancos e backups
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.sql
+*.sql.gz
+*.tar.gz
+*.gpg
+
+# Uploads e arquivos gerados
+/media/
+/staticfiles/
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
